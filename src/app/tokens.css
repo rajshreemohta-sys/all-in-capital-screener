@@ -1,0 +1,96 @@
+/*
+ * DESIGN TOKENS — the only place colours, fonts, radii and shadows are defined.
+ * Source: https://www.allincapital.vc/css/style.css (fetched 2026-11-25), /portfolio and /apply_now.
+ *
+ *   Brand red        #C62F2B   (.btn-primary, headings, links: --allin-red)
+ *   Logo coral       #ff534f   (logo.svg fill, mask-icon)
+ *   Ink              #313131   (body text, footer)
+ *   Ink strong       #1f1f1f   (.home-bg, .apply-here, portfolio titles)
+ *   Muted            #666666   (.btn-secondary, .faq-content)
+ *   Page grey        #EFEFEF   (.portfolio-page background + header)
+ *   Surface          #FFFFFF   (#content, cards, popups)
+ *   Hairline         rgba(0,0,0,.15)  (.faq border)
+ *   Allstars gradient 65.93deg #39A3C8 / #873287 / #FF6E29 / #FFBC3F
+ *   Radii: cards 25px (#content, .popup, .apply-boxes a), tiles 15px (.portfolio-card--logo),
+ *          pills 40px (all buttons)
+ *   Fonts: Sharp Grotesk 20 (book / medium / semibold), "Matter" for Allstars.
+ *          Both are licensed commercial fonts served only from allincapital.vc, so they are not
+ *          copied into this repo. Schibsted Grotesk (OFL, Google Fonts) is the stand-in.
+ */
+:root {
+  /* brand */
+  --aic-red: #c62f2b;
+  --aic-red-hover: #a82622;
+  --aic-coral: #ff534f;
+  --aic-coral-tint: rgba(255, 83, 79, 0.1);
+  --aic-ink: #313131;
+  --aic-ink-strong: #1f1f1f;
+  --aic-muted: #666666;
+  --aic-muted-2: #494949;
+  --aic-page: #efefef;
+  --aic-surface: #ffffff;
+  --aic-surface-2: #fafafa;
+  --aic-line: rgba(0, 0, 0, 0.15);
+  --aic-line-soft: #e9e9e9;
+  --aic-blue: #39a3c8;
+  --aic-purple: #873287;
+  --aic-orange: #ff6e29;
+  --aic-yellow: #ffbc3f;
+  --aic-gradient: linear-gradient(65.93deg, #39a3c8 11.77%, #873287 45.28%, #ff6e29 77.26%, #ffbc3f 100%);
+
+  /* status (brand-matched shades, all >= 4.5:1 text contrast on their tint; always paired with an icon + word) */
+  --status-clear-fg: #1d6b3c;
+  --status-clear-bg: #e4f3ea;
+  --status-flag-fg: #a3201c;
+  --status-flag-bg: #fbe4e3;
+  --status-info-fg: #7a4a00;
+  --status-info-bg: #fff1d6;
+  --status-neutral-fg: #494949;
+  --status-neutral-bg: #efefef;
+  --call-take-fg: #1d6b3c;
+  --call-take-bg: #e4f3ea;
+  --call-hold-fg: #7a4a00;
+  --call-hold-bg: #fff1d6;
+  --call-pass-fg: #1f5f78;
+  --call-pass-bg: #e1f1f7;
+
+  /* type */
+  --font-heading: "sharp_grotesksemibold_20", var(--font-standin), system-ui, sans-serif;
+  --font-ui: "sharp_groteskmedium_20", var(--font-standin), system-ui, sans-serif;
+  --font-body: "sharp_groteskbook_20", var(--font-standin), system-ui, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-md: 16px;
+  --text-lg: 20px;
+  --text-xl: 24px;
+  --text-2xl: 32px;
+  --text-3xl: 40px;
+
+  /* shape */
+  --radius-card: 25px;
+  --radius-tile: 15px;
+  --radius-pill: 40px;
+  --radius-chip: 8px;
+  --shadow-sticky: 0px 1px 3px rgba(0, 0, 0, 0.1);
+  --shadow-pop: 0 8px 24px rgba(22, 25, 34, 0.12);
+
+  /* spacing (site uses 25 / 50 / 75 / 100 rhythm) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 25px;
+  --space-6: 50px;
+  --header-h: 75px;
+  --container: 1180px;
+  --gutter: 25px;
+}
+
+@media (max-width: 768px) {
+  :root {
+    --gutter: 16px;
+    --text-2xl: 26px;
+    --text-3xl: 30px;
+  }
+}

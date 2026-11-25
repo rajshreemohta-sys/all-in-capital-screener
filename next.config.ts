@@ -1,9 +1,9 @@
 import type { NextConfig } from "next";
 
+// Every screen reads live data from Neon, so pages are rendered per request (force-dynamic)
+// rather than using Cache Components.
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  serverExternalPackages: ["unpdf"],
 };
 
 export default nextConfig;
