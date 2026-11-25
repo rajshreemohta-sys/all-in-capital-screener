@@ -1,11 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { sessionToken } from "@/lib/auth";
 
-/** Everything is behind the team password, except the login page and the cron (which checks CRON_SECRET). */
+/** Optional team password (REQUIRE_PASSWORD=true). When on, everything is behind it, except the login page and the cron (which checks CRON_SECRET). */
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
-  // Local development without a password configured: no gate (production always sets APP_PASSWORD).
-  if (!process.env.APP_PASSWORD && process.env.NODE_ENV === "development") return NextResponse.next();
+  // Password gate is off unless REQUIRE_PASSWORD=true (set it in Vercel env to turn the gate back on).
+  if (process.env.REQUIRE_PASSWORD !== "true" || !process.env.APP_PASSWORD) return NextResponse.next();
   if (pathname === "/login" || pathname === "/api/login" || pathname === "/api/cron") return NextResponse.next();
   const header = req.headers.get("x-app-password");
   if (header && process.env.APP_PASSWORD && header === process.env.APP_PASSWORD) return NextResponse.next();

@@ -1,6 +1,6 @@
 # All In Capital: screening desk
 
-Live: https://all-in-capital-screener-six.vercel.app (team password in Vercel env `APP_PASSWORD`).
+Live: https://all-in-capital-screener-six.vercel.app (open link; set `REQUIRE_PASSWORD=true` in Vercel env to put it behind the `APP_PASSWORD` gate).
 
 The app reads each inbound application (deck + form), answers the fund's locked rubric check by check with quoted evidence, **computes every score, gate and suggested outcome in code**, and drafts the first email. A person clicks every outcome.
 
