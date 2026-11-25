@@ -1,0 +1,26 @@
+# Vercel Hobby only allows daily crons. This workflow runs every 5 minutes (GitHub's minimum)
+# and ticks the queue once a minute, so the app still scores up to 5 applications per minute.
+name: queue-tick
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch: {}
+concurrency:
+  group: queue-tick
+  cancel-in-progress: false
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Tick the queue 5 times, one minute apart
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          for i in 1 2 3 4 5; do
+            start=$(date +%s)
+            curl -s -m 300 -H "Authorization: Bearer $CRON_SECRET" "$APP_URL/api/cron" | head -c 400; echo
+            elapsed=$(( $(date +%s) - start ))
+            [ $i -lt 5 ] && [ $elapsed -lt 60 ] && sleep $(( 60 - elapsed ))
+          done

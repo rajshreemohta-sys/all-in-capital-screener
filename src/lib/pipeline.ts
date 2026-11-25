@@ -4,7 +4,7 @@ import { getRubric } from "./rubric";
 import { fill, getPrompts } from "./prompts";
 import { callModel, ContactLeakError, DailyLimitError, modelName } from "./gemini";
 import { Trace } from "./trace";
-import { extractionSchema, checksSchema, WEB_PROMPT_VERSION, WEB_SYSTEM } from "./schemas";
+import { extractionSchema, checksSchema, conflictSchema, CONFLICT_PROMPT_VERSION, CONFLICT_SYSTEM, WEB_PROMPT_VERSION, WEB_SYSTEM } from "./schemas";
 import { redactContacts, sha256, todayUTC, isVerbatim, normSpace } from "./text";
 import * as G from "./gates";
 import { scoreCriteria, suggestOutcome, verifyChecks, type ModelCheck } from "./scoring";
@@ -13,10 +13,10 @@ import type { Claim, Facts, GateResult, Rubric } from "./types";
 
 export const MAX_APP_ATTEMPTS = 3;
 /** Bumped when code that shapes results changes, so the cache never serves a result from older logic. */
-export const PIPELINE_VERSION = "p4";
+export const PIPELINE_VERSION = "p5";
 
 export function cacheKeyFor(inputHash: string, promptVersion: string, rubricVersion: string, skipWeb: boolean, excludePortfolio: string | null) {
-  return sha256([inputHash, promptVersion, rubricVersion, WEB_PROMPT_VERSION, PIPELINE_VERSION, skipWeb ? "noweb" : "web", excludePortfolio ?? "", modelName()].join("|"));
+  return sha256([inputHash, promptVersion, rubricVersion, WEB_PROMPT_VERSION, PIPELINE_VERSION, CONFLICT_PROMPT_VERSION, skipWeb ? "noweb" : "web", excludePortfolio ?? "", modelName()].join("|"));
 }
 
 interface AppRow {
@@ -222,7 +222,20 @@ async function runPipeline(app: AppRow, rubric: Rubric, prompts: Prompts, runId:
       TRUE_OR_FALSE: String(pushbackPresent),
     }),
   );
-  const b = await trace.span("checks_call_b", { claims: usable.length, memos: memos.length, corrections: corrections.length }, async () => (await callModel({ ...common, call: "B", system: prompts.checksSystem, user: bUser, schema: checksSchema, thinking: "low" })).json as GeminiB, (r) => ({ checks: r?.checks?.length ?? 0 }));
+  const productText = usable.filter((c) => c.source_type !== "web").map((c) => `${c.id}: ${c.text}`).join("\n");
+  const conflictUser = redactContacts(`<portfolio>\n${portfolioBlock}\n</portfolio>\n<application company="${app.company}">\n${productText}\n</application>`);
+  const [b, second] = await Promise.all([
+    trace.span("checks_call_b", { claims: usable.length, memos: memos.length, corrections: corrections.length }, async () => (await callModel({ ...common, call: "B", system: prompts.checksSystem, user: bUser, schema: checksSchema, thinking: "low" })).json as GeminiB, (r) => ({ checks: r?.checks?.length ?? 0 })),
+    trace.span("portfolio_second_check", { portfolio: portfolio.length }, async () => {
+      try {
+        const r = await callModel({ ...common, call: "conflict", system: CONFLICT_SYSTEM, user: conflictUser, schema: conflictSchema, thinking: "low" });
+        return ((r.json as { results?: { company: string; level: string; overlap: string | null }[] }).results ?? []).filter((x) => portfolio.some((p) => p.name.toLowerCase() === String(x.company).toLowerCase()));
+      } catch (e) {
+        if (e instanceof DailyLimitError || e instanceof ContactLeakError) throw e;
+        return null;
+      }
+    }, (r) => ({ flagged: r?.filter((x) => x.level !== "none").map((x) => `${x.company}:${x.level}`) ?? "failed" })),
+  ]);
 
   // ---- 6. Gemini gates + code verification.
   const ga = b.gate_answers ?? ({} as GeminiB["gate_answers"]);
@@ -246,14 +259,13 @@ async function runPipeline(app: AppRow, rubric: Rubric, prompts: Prompts, runId:
   const checks = verifyChecks(rubric, (b.checks ?? []) as ModelCheck[], finalClaims, { deeptech, licenceNeeded: reg?.licence_needed ?? "not_found", pushbackPresent });
   const c4b = checks.find((c) => c.check_id === "4b")?.answer;
 
-  const backstop = G.portfolioBackstop(usable.filter((c) => c.source_type !== "web").map((c) => c.text).join(" "), portfolio);
   const gates: GateResult[] = [
     g1,
     identity.gate,
     fresh.gate,
     G.gateInjection(rubric, injCode, ga.injection ?? null),
     G.gateSector(rubric, ga.sector ?? null, finalClaims.filter((c) => !c.excluded)),
-    G.gatePortfolio(rubric, ga.portfolio_conflict ?? null, ga.portfolio_conflict?.level === "none" || !ga.portfolio_conflict ? backstop : []),
+    G.gatePortfolio(rubric, ga.portfolio_conflict ?? null, second),
     g7,
     g8,
     g9,
@@ -278,6 +290,7 @@ async function runPipeline(app: AppRow, rubric: Rubric, prompts: Prompts, runId:
     corrections_sent: corrections.map((c) => c.id),
     sector: ga.sector ?? null,
     portfolio_conflict: ga.portfolio_conflict ?? null,
+    portfolio_second_check: second,
     regulatory: reg ?? null,
     regulatory_quote_verified: regQuoteOk,
     injection: ga.injection ?? null,

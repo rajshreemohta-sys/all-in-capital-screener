@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { processApplication } from "../src/lib/pipeline";
 import { sql } from "../src/lib/db";
 (async () => {

@@ -240,17 +240,25 @@ export function gateSector(r: Rubric, sector: { value?: string; claim_id?: strin
   return gate(r, "sector_scope", "clear", `Sector: ${v}`, ev);
 }
 
-export function gatePortfolio(r: Rubric, pc: { level?: string; company?: string | null; overlap?: string | null; claim_id?: string | null } | null, backstop: { company: string; terms: string[] }[]): GateResult {
+export function gatePortfolio(
+  r: Rubric,
+  pc: { level?: string; company?: string | null; overlap?: string | null; claim_id?: string | null } | null,
+  second: { company: string; level: string; overlap: string | null }[] | null,
+): GateResult {
   const level = (pc?.level ?? "").toLowerCase();
-  if (level === "adjacent" || level === "direct_competitor") {
-    return gate(r, "portfolio_conflict", "flag", `${level.replace("_", " ")}: ${pc?.company ?? "?"} — ${pc?.overlap ?? ""}`, [{ claim_id: pc?.claim_id ?? null, detail: `${pc?.company}: ${pc?.overlap ?? ""}` }]);
+  const hits: NonNullable<GateResult["evidence"]> = [];
+  if (level === "adjacent" || level === "direct_competitor") hits.push({ claim_id: pc?.claim_id ?? null, detail: `Call B: ${level.replace("_", " ")} with ${pc?.company ?? "?"}: ${pc?.overlap ?? ""}` });
+  for (const s of second ?? []) {
+    if (s.level === "adjacent" || s.level === "direct_competitor") hits.push({ detail: `Portfolio check: ${s.level.replace("_", " ")} with ${s.company}: ${s.overlap ?? ""}` });
   }
-  if (backstop.length) {
-    // Code backstop: a false alarm is cheaper than a missed conflict.
-    return gate(r, "portfolio_conflict", "flag", `Possible overlap found by code check: ${backstop.map((b) => b.company).join(", ")} (Gemini said "${level || "none"}"). Please confirm.`, backstop.map((b) => ({ detail: `${b.company}: shared terms ${b.terms.join(", ")}` })));
+  if (hits.length) {
+    const names = [...new Set([pc?.company, ...(second ?? []).filter((s) => s.level !== "none").map((s) => s.company)].filter(Boolean))];
+    const worst = level === "direct_competitor" || (second ?? []).some((s) => s.level === "direct_competitor") ? "direct competitor" : "adjacent";
+    return gate(r, "portfolio_conflict", "flag", `${worst}: ${names.join(", ")}`, hits);
   }
   if (level !== "none") return gate(r, "portfolio_conflict", "flag", "Portfolio check did not return an answer; flagged to be safe");
-  return gate(r, "portfolio_conflict", "clear", "No overlap with the 18 portfolio companies");
+  if (second === null) return gate(r, "portfolio_conflict", "flag", "Second portfolio check failed; flagged to be safe");
+  return gate(r, "portfolio_conflict", "clear", `No overlap with the ${second.length} portfolio companies (checked twice)`);
 }
 
 export function gateRegulatory(r: Rubric, reg: { licence_needed?: string; licence_held?: string; plan_stated?: string; claim_id?: string | null; quote?: string | null } | null): GateResult {
@@ -261,22 +269,3 @@ export function gateRegulatory(r: Rubric, reg: { licence_needed?: string; licenc
   return gate(r, "regulatory_exposure", "clear", n === "no" ? "No licence needed" : "Licence held or plan stated", ev);
 }
 
-// ---------- portfolio backstop ----------
-const STOP = new Set("a an and are as at be by for from has have in into is it its of on or that the their them they this to with we our you your who which using use uses help helps platform product products company companies business businesses based small medium market teams team india indian across all more most can like via app apps software saas tool tools data online digital new real world easy cost effective self serve make makes create creates them do does every each top only than then over under per one two three not no up out also there these those so such what when where how why many any".split(" "));
-
-function terms(s: string) {
-  return new Set(
-    s.toLowerCase().replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter((w) => w.length > 3 && !STOP.has(w)).map((w) => w.replace(/(ings|ing|ies|es|s)$/, "")),
-  );
-}
-
-/** Deterministic overlap check against every portfolio company's own description. */
-export function portfolioBackstop(appText: string, portfolio: { name: string; description: string }[], minShared = 4): { company: string; terms: string[] }[] {
-  const a = terms(appText);
-  const out: { company: string; terms: string[] }[] = [];
-  for (const p of portfolio) {
-    const shared = [...terms(p.description)].filter((t) => a.has(t));
-    if (shared.length >= minShared) out.push({ company: p.name, terms: shared.slice(0, 8) });
-  }
-  return out;
-}
