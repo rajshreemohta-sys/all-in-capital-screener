@@ -13,7 +13,7 @@ import type { Claim, Facts, GateResult, Rubric } from "./types";
 
 export const MAX_APP_ATTEMPTS = 3;
 /** Bumped when code that shapes results changes, so the cache never serves a result from older logic. */
-export const PIPELINE_VERSION = "p5";
+export const PIPELINE_VERSION = "p6";
 
 export function cacheKeyFor(inputHash: string, promptVersion: string, rubricVersion: string, skipWeb: boolean, excludePortfolio: string | null) {
   return sha256([inputHash, promptVersion, rubricVersion, WEB_PROMPT_VERSION, PIPELINE_VERSION, CONFLICT_PROMPT_VERSION, skipWeb ? "noweb" : "web", excludePortfolio ?? "", modelName()].join("|"));
@@ -223,13 +223,16 @@ async function runPipeline(app: AppRow, rubric: Rubric, prompts: Prompts, runId:
     }),
   );
   const productText = usable.filter((c) => c.source_type !== "web").map((c) => `${c.id}: ${c.text}`).join("\n");
-  const conflictUser = redactContacts(`<portfolio>\n${portfolioBlock}\n</portfolio>\n<application company="${app.company}">\n${productText}\n</application>`);
+  const liveOnly = (await sql`SELECT name, fund, category FROM portfolio_live ORDER BY fund DESC, name`).filter((l) => !portfolio.some((p) => norm(p.name) === norm(l.name) || norm(p.name).startsWith(norm(l.name))) && !(app.exclude_portfolio && norm(l.name) === norm(app.exclude_portfolio)));
+  const allNames = [...portfolio.map((p) => p.name), ...liveOnly.map((l) => l.name)];
+  const liveBlock = liveOnly.map((l, i) => `${portfolio.length + i + 1}. ${l.name} (${l.category ?? "category not listed"}; ${l.fund}; name and category only, no description published)`).join("\n");
+  const conflictUser = redactContacts(`<portfolio>\n${portfolioBlock}\n${liveBlock}\n</portfolio>\n<application company="${app.company}">\n${productText}\n</application>`);
   const [b, second] = await Promise.all([
     trace.span("checks_call_b", { claims: usable.length, memos: memos.length, corrections: corrections.length }, async () => (await callModel({ ...common, call: "B", system: prompts.checksSystem, user: bUser, schema: checksSchema, thinking: "low" })).json as GeminiB, (r) => ({ checks: r?.checks?.length ?? 0 })),
     trace.span("portfolio_second_check", { portfolio: portfolio.length }, async () => {
       try {
         const r = await callModel({ ...common, call: "conflict", system: CONFLICT_SYSTEM, user: conflictUser, schema: conflictSchema, thinking: "low" });
-        return ((r.json as { results?: { company: string; level: string; overlap: string | null }[] }).results ?? []).filter((x) => portfolio.some((p) => p.name.toLowerCase() === String(x.company).toLowerCase()));
+        return ((r.json as { results?: { company: string; level: string; overlap: string | null }[] }).results ?? []).filter((x) => allNames.some((n) => n.toLowerCase() === String(x.company).toLowerCase()));
       } catch (e) {
         if (e instanceof DailyLimitError || e instanceof ContactLeakError) throw e;
         return null;
@@ -302,6 +305,8 @@ async function runPipeline(app: AppRow, rubric: Rubric, prompts: Prompts, runId:
   };
   return { facts, claims: finalClaims, gates, checks, scores, outcome, geminiB, attention: null as string | null };
 }
+
+const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 
 /** Google grounding returns redirect links; store the real page URL. */
 async function resolveRedirect(url: string): Promise<string> {

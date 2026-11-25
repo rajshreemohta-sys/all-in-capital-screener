@@ -48,7 +48,7 @@ function parseCsv(text: string): Record<string, string>[] {
 async function main() {
   const reset = process.argv.includes("--reset");
   if (reset) {
-    for (const t of ["backtest_results", "trace_events", "model_calls", "replies", "emails", "criterion_overrides", "decisions", "runs", "founders", "applications", "corrections", "memo_sections", "memos", "portfolio", "rubric_checks", "rubric_criteria", "rubric_gates", "rubric_config", "rubric_versions", "prompt_versions", "riya_slots", "app_state"]) {
+    for (const t of ["backtest_results", "trace_events", "model_calls", "replies", "emails", "criterion_overrides", "decisions", "runs", "founders", "applications", "corrections", "memo_sections", "memos", "portfolio", "portfolio_live", "rubric_checks", "rubric_criteria", "rubric_gates", "rubric_config", "rubric_versions", "prompt_versions", "riya_slots", "app_state"]) {
       await q(`DROP TABLE IF EXISTS ${t} CASCADE`);
     }
     await q("DROP SEQUENCE IF EXISTS app_seq");
@@ -85,6 +85,9 @@ async function main() {
   const portfolio = JSON.parse(fs.readFileSync(path.join(SEED, "fund/portfolio.json"), "utf8"));
   for (const p of portfolio) await q(`INSERT INTO portfolio (name, category, description, source_url) VALUES ($1,$2,$3,$4) ON CONFLICT (name) DO NOTHING`, [p.name, p.category, p.description, p.source_url]);
   console.log(`portfolio ${portfolio.length}`);
+  const live = JSON.parse(fs.readFileSync(path.join(SEED, "fund/portfolio_live_page.json"), "utf8"));
+  for (const c of live.companies) await q(`INSERT INTO portfolio_live (name, fund, category, source_url) VALUES ($1,$2,$3,$4) ON CONFLICT (name) DO NOTHING`, [c.name, c.fund, c.category || null, live.source_url]);
+  console.log(`portfolio_live ${live.companies.length}`);
 
   // ---- Memos.
   const memoText = (await pdfText(path.join(SEED, "fund/MESA_T2_Case 03_Deal Memos.pdf"))).replace(/--- page \d+ ---\n/g, "");

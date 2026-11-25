@@ -259,3 +259,11 @@ CREATE TABLE IF NOT EXISTS backtest_results (
 
 CREATE SEQUENCE IF NOT EXISTS app_seq START 1;
 CREATE SEQUENCE IF NOT EXISTS correction_seq START 1;
+
+-- Full list rendered on the live portfolio page (names + categories only). Used by the second-opinion conflict check.
+CREATE TABLE IF NOT EXISTS portfolio_live (
+  name     text PRIMARY KEY,
+  fund     text,
+  category text,
+  source_url text NOT NULL
+);

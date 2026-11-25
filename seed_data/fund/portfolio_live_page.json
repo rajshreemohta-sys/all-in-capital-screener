@@ -1,0 +1,327 @@
+{
+ "source_url": "https://www.allincapital.vc/portfolio",
+ "captured": "2026-11-25",
+ "note": "Rendered page (JavaScript). Names and categories only; no descriptions on the page.",
+ "companies": [
+  {
+   "fund": "Fund 2",
+   "name": "Tross",
+   "category": "Healthcare"
+  },
+  {
+   "fund": "Fund 2",
+   "name": "SuperLiving",
+   "category": "Consumer Tech"
+  },
+  {
+   "fund": "Fund 2",
+   "name": "Taakat",
+   "category": "Consumer Brand"
+  },
+  {
+   "fund": "Fund 2",
+   "name": "Medmitra AI",
+   "category": "SAAS"
+  },
+  {
+   "fund": "Fund 2",
+   "name": "Ionic",
+   "category": "Consumer Brand"
+  },
+  {
+   "fund": "Fund 2",
+   "name": "Spill Games",
+   "category": "Consumer Tech"
+  },
+  {
+   "fund": "Fund 2",
+   "name": "Krvvy",
+   "category": "Consumer Brand"
+  },
+  {
+   "fund": "Fund 2",
+   "name": "NPrep",
+   "category": "Consumer Tech"
+  },
+  {
+   "fund": "Fund 2",
+   "name": "Mixar",
+   "category": "SAAS"
+  },
+  {
+   "fund": "Fund 2",
+   "name": "Plazza",
+   "category": "Consumer Tech"
+  },
+  {
+   "fund": "Fund 2",
+   "name": "Cherry",
+   "category": "Consumer Tech"
+  },
+  {
+   "fund": "Fund 2",
+   "name": "Returns",
+   "category": "FinTech"
+  },
+  {
+   "fund": "Fund 2",
+   "name": "MomsMade",
+   "category": "Consumer Brand"
+  },
+  {
+   "fund": "Fund 1",
+   "name": "NewMe",
+   "category": "India Consumer"
+  },
+  {
+   "fund": "Fund 1",
+   "name": "PierSight",
+   "category": "DeepTech, Space"
+  },
+  {
+   "fund": "Fund 1",
+   "name": "MeetRecord",
+   "category": "SAAS"
+  },
+  {
+   "fund": "Fund 1",
+   "name": "Broccoli AI",
+   "category": ""
+  },
+  {
+   "fund": "Fund 1",
+   "name": "Potpie",
+   "category": ""
+  },
+  {
+   "fund": "Fund 1",
+   "name": "Volt",
+   "category": "FinTech"
+  },
+  {
+   "fund": "Fund 1",
+   "name": "Vaaree",
+   "category": "India Consumer"
+  },
+  {
+   "fund": "Fund 1",
+   "name": "Hotelzify",
+   "category": "Travel, SAAS"
+  },
+  {
+   "fund": "Fund 1",
+   "name": "SuperSnd",
+   "category": "SAAS"
+  },
+  {
+   "fund": "Fund 1",
+   "name": "Magma",
+   "category": "B2B Marketplace"
+  },
+  {
+   "fund": "Fund 1",
+   "name": "SuperNova",
+   "category": "EdTech"
+  },
+  {
+   "fund": "Fund 1",
+   "name": "Sketchnote",
+   "category": "SAAS"
+  },
+  {
+   "fund": "Fund 1",
+   "name": "GloRoots",
+   "category": "SAAS"
+  },
+  {
+   "fund": "Fund 1",
+   "name": "Suite42",
+   "category": "B2B Marketplace"
+  },
+  {
+   "fund": "Fund 1",
+   "name": "Produze",
+   "category": "B2B Marketplace"
+  },
+  {
+   "fund": "Fund 1",
+   "name": "Rocketpay",
+   "category": "FinTech"
+  },
+  {
+   "fund": "Fund 1",
+   "name": "EximFiles",
+   "category": "SAAS"
+  },
+  {
+   "fund": "Fund 1",
+   "name": "SalesMonk",
+   "category": "SAAS"
+  },
+  {
+   "fund": "Fund 1",
+   "name": "GigaFun Studios",
+   "category": "Gaming"
+  },
+  {
+   "fund": "Fund 1",
+   "name": "Dashwave",
+   "category": "Dev Tools"
+  },
+  {
+   "fund": "Fund 1",
+   "name": "MoMoney",
+   "category": "FinTech"
+  },
+  {
+   "fund": "Fund 1",
+   "name": "Hectar",
+   "category": "B2B Marketplace"
+  },
+  {
+   "fund": "Fund 1",
+   "name": "Knot",
+   "category": "Social, Consumer Internet"
+  },
+  {
+   "fund": "Fund 1",
+   "name": "Mannjal",
+   "category": "FinTech"
+  },
+  {
+   "fund": "Fund 1",
+   "name": "Nawgati",
+   "category": "SAAS, Climate"
+  },
+  {
+   "fund": "Fund 1",
+   "name": "FanTail",
+   "category": "B2B Marketplace"
+  },
+  {
+   "fund": "Fund 1",
+   "name": "DressFolk",
+   "category": "India Consumer, D2C"
+  },
+  {
+   "fund": "Fund 1",
+   "name": "DevDham",
+   "category": "India Consumer"
+  },
+  {
+   "fund": "Fund 1",
+   "name": "REint",
+   "category": "SAAS, Climate"
+  },
+  {
+   "fund": "Fund 1",
+   "name": "Segmind",
+   "category": "SAAS, Dev Tools, Generative AI"
+  },
+  {
+   "fund": "Fund 1",
+   "name": "Arva",
+   "category": "India Consumer, Healthcare"
+  },
+  {
+   "fund": "Fund 1",
+   "name": "Salty",
+   "category": "D2C, India Consumer"
+  },
+  {
+   "fund": "Fund 1",
+   "name": "Nirmaan",
+   "category": "B2B Marketplace"
+  },
+  {
+   "fund": "Fund 1",
+   "name": "Karban",
+   "category": "India Consumer, DeepTech"
+  },
+  {
+   "fund": "Fund 1",
+   "name": "Mave Health",
+   "category": "India Consumer, Healthcare"
+  },
+  {
+   "fund": "Fund 1",
+   "name": "Trisu",
+   "category": "India Consumer, D2C"
+  },
+  {
+   "fund": "Fund 1",
+   "name": "Grid",
+   "category": "Manufacturing, B2B Marketplace"
+  },
+  {
+   "fund": "Fund 1",
+   "name": "FuturElectra",
+   "category": "EV, FinTech"
+  },
+  {
+   "fund": "Fund 1",
+   "name": "BindBee",
+   "category": "SAAS, Dev Tools"
+  },
+  {
+   "fund": "Fund 1",
+   "name": "Prosparity",
+   "category": "EV, FinTech"
+  },
+  {
+   "fund": "Fund 1",
+   "name": "MagicStudio",
+   "category": "Generative AI, SAAS"
+  },
+  {
+   "fund": "Fund 1",
+   "name": "Everyday",
+   "category": "India Consumer"
+  },
+  {
+   "fund": "Fund 1",
+   "name": "Creatr",
+   "category": "Generative AI, SAAS"
+  },
+  {
+   "fund": "Fund 1",
+   "name": "TractorFactory",
+   "category": "India Consumer, AgriTech"
+  },
+  {
+   "fund": "Fund 1",
+   "name": "Viralme",
+   "category": "B2B Marketplace"
+  },
+  {
+   "fund": "Fund 1",
+   "name": "CommandK",
+   "category": "Dev Tools"
+  },
+  {
+   "fund": "Fund 1",
+   "name": "Spiti",
+   "category": "SAAS"
+  },
+  {
+   "fund": "Fund 1",
+   "name": "Suitable",
+   "category": "SAAS"
+  },
+  {
+   "fund": "Fund 1",
+   "name": "Piiko",
+   "category": "Healthcare"
+  },
+  {
+   "fund": "Fund 1",
+   "name": "Vivahit",
+   "category": "India Consumer"
+  },
+  {
+   "fund": "Fund 1",
+   "name": "Fijit",
+   "category": "Gaming"
+  }
+ ]
+}

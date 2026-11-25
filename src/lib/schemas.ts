@@ -120,9 +120,9 @@ Never report email addresses, phone numbers or other contact details.
 Return JSON only: {"results": [{"text": "one fact, 30 words or fewer", "url": "...", "date": "YYYY-MM-DD or null", "about": "company or person the page is about"}]}. At most 8 results. If nothing is found, return {"results": []}.`;
 
 /** Second-opinion portfolio check (not one of the four prompts in the file; it can only add a flag). */
-export const CONFLICT_PROMPT_VERSION = "conflict-v1";
+export const CONFLICT_PROMPT_VERSION = "conflict-v2";
 export const CONFLICT_SYSTEM = `You check one startup application against a venture fund's portfolio for conflicts.
-For EVERY portfolio company listed, answer one of: none, adjacent, direct_competitor.
+For EVERY portfolio company listed, answer. Some entries have only a name and category: flag those only when the name and category clearly point to the same product space.\nAnswer one of: none, adjacent, direct_competitor.
 - direct_competitor: sells a substitutable product to the same kind of customer.
 - adjacent: overlapping customer, workflow or category, where the portfolio founder would reasonably want to know.
 - none: otherwise.

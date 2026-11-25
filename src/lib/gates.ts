@@ -258,7 +258,7 @@ export function gatePortfolio(
   }
   if (level !== "none") return gate(r, "portfolio_conflict", "flag", "Portfolio check did not return an answer; flagged to be safe");
   if (second === null) return gate(r, "portfolio_conflict", "flag", "Second portfolio check failed; flagged to be safe");
-  return gate(r, "portfolio_conflict", "clear", `No overlap with the ${second.length} portfolio companies (checked twice)`);
+  return gate(r, "portfolio_conflict", "clear", `No overlap found: Call B checked the 18 described companies; the second check covered ${second.length} companies including the full live portfolio list`);
 }
 
 export function gateRegulatory(r: Rubric, reg: { licence_needed?: string; licence_held?: string; plan_stated?: string; claim_id?: string | null; quote?: string | null } | null): GateResult {
