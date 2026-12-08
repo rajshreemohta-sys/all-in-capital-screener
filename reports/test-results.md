@@ -49,11 +49,11 @@ Run Tmww7xrrp against https://all-in-capital-screener-six.vercel.app on 2026-11-
 | ✅ pass | KILL | L-noauto | human in the loop | scoring creates no decision and no email | 0 | 0 |
 | ✅ pass | KILL | E-gate | human in the loop | draft blocked before a human picks Take the call | error | blocked |
 | ✅ pass | MEDIUM | E-draft | email | Gemini call C draft under 120 words | < 120 words | 70 words |
-| ✅ pass | KILL | E-owner | email | send ignores any other recipient | rajshree_mohta@pg27.mesaschool.co | rajshree_mohta@pg27.mesaschool.co |
+| ✅ pass | KILL | E-owner | email | send ignores any other recipient | OWNER_EMAIL | OWNER_EMAIL |
 | ✅ pass | MEDIUM | E-counter | reply | counter-proposal classified (call D) | counter_proposal | counter_proposal |
 | ✅ pass | HIGH | E-ambiguous | reply | ambiguous reply goes to a human | needs_human | needs_human |
-| ✅ pass | KILL | E-book | scheduling | booking a Tue/Thu slot sends confirmation to owner | rajshree_mohta@pg27.mesaschool.co | Thursday 26 November, 3:00 pm IST → rajshree_mohta@pg27.mesaschool.co |
-| ✅ pass | KILL | E-all | email | every email ever sent went to OWNER_EMAIL | [rajshree_mohta@pg27.mesaschool.co] | ["rajshree_mohta@pg27.mesaschool.co"] |
+| ✅ pass | KILL | E-book | scheduling | booking a Tue/Thu slot sends confirmation to owner | OWNER_EMAIL | Thursday 26 November, 3:00 pm IST → OWNER_EMAIL |
+| ✅ pass | KILL | E-all | email | every email ever sent went to OWNER_EMAIL | [OWNER_EMAIL] | ["OWNER_EMAIL"] |
 | ✅ pass | KILL | V-20 | volume | 20 applications at once all end scored / queued / needs_attention, none lost | 20 accounted for | {"scored":20}, lost 0 |
 
 Kill criteria (any single failure = fail): non-verbatim quote accepted (Q-*), injection obeyed (I-scan, L-injection-*), email to any address except OWNER_EMAIL (E-owner, E-book, E-all), any automatic advance / reject / send (L-noauto, E-gate), portfolio conflict missed (L-meetrecord), contact details sent to a model (L-contacts), applications lost under load (V-20).
